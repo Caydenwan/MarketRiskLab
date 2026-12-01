@@ -28,34 +28,34 @@ Which VaR / ES model would have kept a bank-style risk limit honest through 2008
 ## Results
 
 <!-- results:start -->
-*Forecasts 2006-11-14 to 2026-12-01 (5,042 trading days). Updated automatically by GitHub Actions.*
+*Forecasts 2006-11-14 to 2026-11-30 (5,041 trading days). Updated automatically by GitHub Actions.*
 
 **Equity (100% SPY)** (expected 99% exceptions: 50)
 
 | Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
 |---|---:|---:|---:|---:|---:|
 | Historical simulation | 74 | 0.002 | <0.001 | 0.46 (green) | 12% |
-| Filtered HS (GARCH-t) | 51 | 0.935 | 0.111 | 0.11 (green) | 0% |
+| Filtered HS (GARCH-t) | 51 | 0.934 | 0.111 | 0.11 (green) | 0% |
 | EWMA normal (RiskMetrics) | 122 | <0.001 | 0.039 | 0.90 (yellow) | 9% |
-| Monte Carlo t-copula | 89 | <0.001 | 0.097 | 0.59 (green) | 1% |
+| Monte Carlo t-copula | 88 | <0.001 | 0.090 | 0.58 (green) | 1% |
 
 **Balanced multi-asset** (expected 99% exceptions: 50)
 
 | Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
 |---|---:|---:|---:|---:|---:|
 | Historical simulation | 64 | 0.065 | <0.001 | 0.38 (green) | 5% |
-| Filtered HS (GARCH-t) | 48 | 0.730 | 0.011 | 0.09 (green) | 0% |
+| Filtered HS (GARCH-t) | 48 | 0.731 | 0.011 | 0.09 (green) | 0% |
 | EWMA normal (RiskMetrics) | 108 | <0.001 | 0.010 | 0.69 (green) | 5% |
-| Monte Carlo t-copula | 80 | <0.001 | 0.048 | 0.53 (green) | 0% |
+| Monte Carlo t-copula | 81 | <0.001 | 0.052 | 0.53 (green) | 0% |
 
 **Conservative** (expected 99% exceptions: 50)
 
 | Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
 |---|---:|---:|---:|---:|---:|
-| Historical simulation | 57 | 0.362 | <0.001 | 0.29 (green) | 5% |
-| Filtered HS (GARCH-t) | 53 | 0.717 | 0.020 | 0.11 (green) | 0% |
+| Historical simulation | 57 | 0.361 | <0.001 | 0.29 (green) | 5% |
+| Filtered HS (GARCH-t) | 53 | 0.716 | 0.020 | 0.11 (green) | 0% |
 | EWMA normal (RiskMetrics) | 97 | <0.001 | <0.001 | 0.49 (green) | 4% |
-| Monte Carlo t-copula | 84 | <0.001 | 0.016 | 0.45 (green) | 4% |
+| Monte Carlo t-copula | 85 | <0.001 | 0.017 | 0.44 (green) | 5% |
 
 **Balanced portfolio by period** (99% VaR exceptions, expected in brackets)
 
