@@ -52,10 +52,19 @@ def download(start: str = '2004-11-18') -> pd.DataFrame:
     import yfinance as yf
     px = yf.download(TICKERS, start=start, auto_adjust=True, progress=False)['Close'][TICKERS]
     px = px.dropna(how='any')
+    px = drop_unfinished_session(px)
     r = px.pct_change().dropna(how='any')
     if r.abs().max().max() > 0.5:
         raise ValueError('Daily return above 50%: check the data')
     return r
+
+
+def drop_unfinished_session(px: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Drop today's bar if the US session has not closed yet (it would be an intraday price)."""
+    now = now or pd.Timestamp.now(tz='America/New_York')
+    if len(px) and px.index[-1].date() == now.date() and (now.hour, now.minute) < (16, 30):
+        return px.iloc[:-1]
+    return px
 
 
 def load_returns() -> pd.DataFrame:

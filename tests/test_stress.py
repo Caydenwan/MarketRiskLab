@@ -19,3 +19,12 @@ def test_replay_compounds_and_finds_worst_day():
     assert out['worst_day'] == pytest.approx(-.05)
     assert out['total'] == pytest.approx(.95 * 1.005 ** 11 - 1)
     assert out['max_drawdown'] == pytest.approx(-.05)
+
+
+def test_unfinished_session_is_dropped_only_before_close():
+    from marketrisk.data import drop_unfinished_session
+    px = pd.DataFrame({'A': [1.0, 1.1]}, index=pd.to_datetime(['2026-11-30', '2026-12-01']))
+    open_ = pd.Timestamp('2026-12-01 15:00', tz='America/New_York')
+    closed = pd.Timestamp('2026-12-01 17:00', tz='America/New_York')
+    assert len(drop_unfinished_session(px, open_)) == 1
+    assert len(drop_unfinished_session(px, closed)) == 2

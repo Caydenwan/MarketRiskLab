@@ -4,8 +4,6 @@
 
 Independent research project, Duke University, Fuqua School of Business. Author: Yunhao (Cayden) Wan.
 
-> Results tables are filled in automatically by GitHub Actions from real data (see [results/](results/)).
-
 ## Question
 
 Which VaR / ES model would have kept a bank-style risk limit honest through 2008, 2020 and 2022, and which ones fail, how, and when?
@@ -18,6 +16,71 @@ Which VaR / ES model would have kept a bank-style risk limit honest through 2008
 | Portfolios | Equity (100% SPY), Balanced multi-asset, Conservative ([data.py](src/marketrisk/data.py)) |
 | Sample | Daily total returns; 500-day warm-up, so forecasts start in late 2006 and cover the 2008 crisis |
 | Licensing | Prices are downloaded in GitHub Actions and never committed. Only portfolio-level P&L, forecasts and test statistics are published. |
+
+## Findings
+
+1. **Filtered historical simulation is the only model that passes on every portfolio.** About 50 exceptions were expected over 5,042 days; FHS had 48 to 53, never had a rolling year in the Basel red zone, and its ES test statistic stays near zero. Rescaling real residuals by GARCH volatility gives both fast reaction to new volatility and the real shape of the tails.
+2. **Plain historical simulation fails by clustering, not by count.** On the balanced portfolio its exception rate is close to 1%, but the exceptions bunch together (Christoffersen p < 0.001): 22 exceptions in 2007-2009 against about 8 expected, and 8 in 2020 against about 2. A 500-day window reacts to a crisis only after it has happened.
+3. **The normal distribution is the main error, not the covariance.** EWMA reacts as quickly as GARCH but has twice the expected exceptions, most of them in calm years (55 against 25 in 2010-2019), and its ES is too small: Z2 reaches the yellow zone for the equity portfolio.
+4. **A symmetric Student-t copula still misses the left tail.** The Monte Carlo model has fat tails but they are symmetric; equity losses are larger than equity gains of the same probability (negative skew). FHS keeps the empirical skew and wins. A skewed-t marginal is the natural next test.
+5. **Live example, November 2026.** SPY moved -4.4%, -3.6% and +4.7% in single days. FHS 99% VaR for the balanced portfolio rose from 1.5% to 4.5% within three weeks; historical simulation stayed at 2.1%.
+
+## Results
+
+<!-- results:start -->
+*Forecasts 2006-11-14 to 2026-12-01 (5,042 trading days). Updated automatically by GitHub Actions.*
+
+**Equity (100% SPY)** (expected 99% exceptions: 50)
+
+| Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
+|---|---:|---:|---:|---:|---:|
+| Historical simulation | 74 | 0.002 | <0.001 | 0.46 (green) | 12% |
+| Filtered HS (GARCH-t) | 51 | 0.935 | 0.111 | 0.11 (green) | 0% |
+| EWMA normal (RiskMetrics) | 122 | <0.001 | 0.039 | 0.90 (yellow) | 9% |
+| Monte Carlo t-copula | 89 | <0.001 | 0.097 | 0.59 (green) | 1% |
+
+**Balanced multi-asset** (expected 99% exceptions: 50)
+
+| Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
+|---|---:|---:|---:|---:|---:|
+| Historical simulation | 64 | 0.065 | <0.001 | 0.38 (green) | 5% |
+| Filtered HS (GARCH-t) | 48 | 0.730 | 0.011 | 0.09 (green) | 0% |
+| EWMA normal (RiskMetrics) | 108 | <0.001 | 0.010 | 0.69 (green) | 5% |
+| Monte Carlo t-copula | 80 | <0.001 | 0.048 | 0.53 (green) | 0% |
+
+**Conservative** (expected 99% exceptions: 50)
+
+| Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |
+|---|---:|---:|---:|---:|---:|
+| Historical simulation | 57 | 0.362 | <0.001 | 0.29 (green) | 5% |
+| Filtered HS (GARCH-t) | 53 | 0.717 | 0.020 | 0.11 (green) | 0% |
+| EWMA normal (RiskMetrics) | 97 | <0.001 | <0.001 | 0.49 (green) | 4% |
+| Monte Carlo t-copula | 84 | <0.001 | 0.016 | 0.45 (green) | 4% |
+
+**Balanced portfolio by period** (99% VaR exceptions, expected in brackets)
+
+| Model | 2007-2009 crisis | 2010-2019 | 2020 COVID | 2022-2023 rates |
+|---|---:|---:|---:|---:|
+| Historical simulation | 22 (8) | 22 (25) | 8 (2) | 4 (5) |
+| Filtered HS (GARCH-t) | 9 (8) | 22 (25) | 5 (2) | 2 (5) |
+| EWMA normal (RiskMetrics) | 12 (8) | 55 (25) | 12 (2) | 7 (5) |
+| Monte Carlo t-copula | 12 (8) | 37 (25) | 7 (2) | 8 (5) |
+
+**Historical stress replay on today's weights** (cumulative return over the window)
+
+| Scenario | Equity (100% SPY) | Balanced multi-asset | Conservative |
+|---|---:|---:|---:|
+| GFC (Lehman to market low) | -45.0% | -26.7% | -11.9% |
+| US downgrade 2011 | -16.5% | -8.7% | -2.6% |
+| Taper tantrum 2013 | -5.6% | -7.2% | -5.5% |
+| Volatility spike Feb 2018 | -9.1% | -6.0% | -3.3% |
+| COVID crash 2020 | -33.4% | -20.4% | -9.8% |
+| Rates shock 2022 | -23.8% | -22.2% | -17.0% |
+<!-- results:end -->
+
+![Daily loss vs 99% VaR](results/figures/var_vs_loss.png)
+![Rolling Basel exceptions](results/figures/traffic_light.png)
+![Component ES](results/figures/component_es.png)
 
 ## Models ([models.py](src/marketrisk/models.py))
 

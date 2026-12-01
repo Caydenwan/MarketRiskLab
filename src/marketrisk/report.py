@@ -106,6 +106,52 @@ def figures(dates, realized, forecasts, contrib, nav_loss_dates=None) -> None:
     fig.tight_layout(); fig.savefig(FIG / 'component_es.png', dpi=150); plt.close(fig)
 
 
+def fmt_p(p):
+    return '<0.001' if p < 0.001 else f'{p:.3f}'
+
+
+def results_markdown(rows: list[dict], summary: dict) -> str:
+    """Tables for the README, regenerated on every run so text and numbers never drift apart."""
+    df = pd.DataFrame(rows)
+    m = summary['meta']
+    out = [f"*Forecasts {m['first_forecast']} to {m['last']} ({m['forecast_days']:,} trading days). "
+           f"Updated automatically by GitHub Actions.*", '']
+    for p in PORTFOLIOS:
+        d = df[(df.portfolio == p) & (df.period == 'Full sample')].set_index('model')
+        exp = d['expected_99'].iloc[0]
+        out += [f"**{PORTFOLIO_NAMES[p]}** (expected 99% exceptions: {exp:.0f})", '',
+                '| Model | 99% VaR exceptions | Kupiec p | Christoffersen p | 97.5% ES Z2 | Rolling years in Basel red zone |',
+                '|---|---:|---:|---:|---:|---:|']
+        for k in MODELS:
+            r = d.loc[k]
+            out.append(f"| {MODEL_NAMES[k]} | {r.exceptions_99} | {fmt_p(r.kupiec_p_99)} | {fmt_p(r.christoffersen_ind_p_99)} | "
+                       f"{r.z2_es975:.2f} ({r.z2_zone}) | {r.tl_red:.0%} |")
+        out.append('')
+    d = df[(df.portfolio == 'balanced') & (df.period != 'Full sample')]
+    periods = [p for p in PERIODS if p != 'Full sample']
+    out += ['**Balanced portfolio by period** (99% VaR exceptions, expected in brackets)', '',
+            '| Model | ' + ' | '.join(periods) + ' |', '|---|' + '---:|' * len(periods)]
+    for k in MODELS:
+        cells = []
+        for per in periods:
+            r = d[(d.model == k) & (d.period == per)].iloc[0]
+            cells.append(f"{r.exceptions_99} ({r.expected_99:.0f})")
+        out.append(f"| {MODEL_NAMES[k]} | " + ' | '.join(cells) + ' |')
+    out += ['', '**Historical stress replay on today\'s weights** (cumulative return over the window)', '',
+            '| Scenario | ' + ' | '.join(PORTFOLIO_NAMES[p] for p in PORTFOLIOS) + ' |', '|---|' + '---:|' * len(PORTFOLIOS)]
+    for i, row in enumerate(summary['stress']['balanced']):
+        out.append(f"| {row['scenario']} | " + ' | '.join(f"{summary['stress'][p][i]['total']:.1%}" for p in PORTFOLIOS) + ' |')
+    return '\n'.join(out)
+
+
+def update_readme(text: str) -> None:
+    readme = ROOT / 'README.md'
+    s = readme.read_text()
+    a, b = '<!-- results:start -->', '<!-- results:end -->'
+    if a in s and b in s:
+        readme.write_text(s[:s.index(a) + len(a)] + '\n' + text + '\n' + s[s.index(b):])
+
+
 def main(cfg: Settings = Settings()) -> None:
     r = load_returns()
     ports = {p: weights(p) for p in PORTFOLIOS}
@@ -146,6 +192,10 @@ def main(cfg: Settings = Settings()) -> None:
     }
     (OUT / 'summary.json').write_text(json.dumps(summary, indent=1))
     figures(dates, realized, forecasts, contrib)
+    md = results_markdown(rows, summary)
+    (OUT / 'RESULTS.md').write_text(md + '\n')
+    if OUT == ROOT / 'results':
+        update_readme(md)
 
     full = pd.DataFrame(rows)
     full = full[full.period == 'Full sample']
