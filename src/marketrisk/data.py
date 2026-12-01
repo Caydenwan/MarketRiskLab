@@ -49,8 +49,20 @@ def weights(name: str) -> np.ndarray:
 
 
 def download(start: str = '2004-11-18') -> pd.DataFrame:
+    import time
     import yfinance as yf
-    px = yf.download(TICKERS, start=start, auto_adjust=True, progress=False)['Close'][TICKERS]
+    cols = {}
+    for t in TICKERS:                      # one at a time: yfinance's threaded cache can lock
+        for attempt in range(4):
+            s = yf.download(t, start=start, auto_adjust=True, progress=False, threads=False)['Close']
+            s = s.squeeze('columns') if isinstance(s, pd.DataFrame) else s
+            if s is not None and s.notna().sum() > 1000:
+                cols[t] = s
+                break
+            time.sleep(5 * (attempt + 1))
+        else:
+            raise RuntimeError(f'Download failed for {t}')
+    px = pd.DataFrame(cols)[TICKERS]
     px = px.dropna(how='any')
     px = drop_unfinished_session(px)
     r = px.pct_change().dropna(how='any')
