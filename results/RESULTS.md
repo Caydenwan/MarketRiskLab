@@ -16,7 +16,7 @@
 | Historical simulation | 64 | 0.065 | <0.001 | 0.38 (green) | 5% |
 | Filtered HS (GARCH-t) | 48 | 0.731 | 0.011 | 0.09 (green) | 0% |
 | EWMA normal (RiskMetrics) | 108 | <0.001 | 0.010 | 0.69 (green) | 5% |
-| Monte Carlo t-copula | 81 | <0.001 | 0.052 | 0.53 (green) | 0% |
+| Monte Carlo t-copula | 82 | <0.001 | 0.057 | 0.53 (green) | 0% |
 
 **Conservative** (expected 99% exceptions: 50)
 
@@ -25,7 +25,7 @@
 | Historical simulation | 57 | 0.361 | <0.001 | 0.29 (green) | 5% |
 | Filtered HS (GARCH-t) | 53 | 0.716 | 0.020 | 0.11 (green) | 0% |
 | EWMA normal (RiskMetrics) | 97 | <0.001 | <0.001 | 0.49 (green) | 4% |
-| Monte Carlo t-copula | 85 | <0.001 | 0.017 | 0.44 (green) | 5% |
+| Monte Carlo t-copula | 84 | <0.001 | 0.016 | 0.44 (green) | 5% |
 
 **Balanced portfolio by period** (99% VaR exceptions, expected in brackets)
 
@@ -34,7 +34,7 @@
 | Historical simulation | 22 (8) | 22 (25) | 8 (2) | 4 (5) |
 | Filtered HS (GARCH-t) | 9 (8) | 22 (25) | 5 (2) | 2 (5) |
 | EWMA normal (RiskMetrics) | 12 (8) | 55 (25) | 12 (2) | 7 (5) |
-| Monte Carlo t-copula | 12 (8) | 37 (25) | 7 (2) | 8 (5) |
+| Monte Carlo t-copula | 12 (8) | 37 (25) | 7 (2) | 9 (5) |
 
 **Historical stress replay on today's weights** (cumulative return over the window)
 
