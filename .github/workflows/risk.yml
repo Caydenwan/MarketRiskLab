@@ -1,0 +1,50 @@
+name: Tests and risk backtest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 2 * *'      # monthly refresh
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -e '.[test]'
+      - run: pytest -q
+
+  backtest:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -e '.[data]'
+      - name: Download daily ETF prices (kept private, never committed)
+        run: python -m marketrisk.data
+      - name: Walk-forward VaR and ES backtest
+        run: python -m marketrisk.report
+      - name: Check no raw data is staged
+        run: test -z "$(git status --porcelain private_data)"
+      - name: Commit derived results
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add results
+          if git diff --cached --quiet; then echo 'No changes.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh backtest results [skip ci]'
+          git pull --rebase
+          git push
