@@ -1,0 +1,19 @@
+/* MarketRiskLab additions on top of the shared RiskPath styles */
+.links { display: flex; gap: 14px; font-size: 13px; }
+.controls.mr { grid-template-columns: 1.4fr 1fr; }
+.controls label, .ctrl-row label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.ctrl-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.kpis.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis.four .kpi strong { font-size: clamp(22px, 2.6vw, 28px); }
+.kpi .swatch { margin-right: 6px; }
+.table.score td { vertical-align: middle; }
+.table.score th { vertical-align: bottom; }
+td.selcol { background: #f4f8fd; }
+html { scroll-behavior: smooth; }
+section[id], .card[id] { scroll-margin-top: 80px; }
+@media (max-width: 860px) {
+  .controls.mr { grid-template-columns: 1fr; }
+  .kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links a:first-child { display: none; }
+}
+@media (max-width: 640px) { .tabs { display: none; } }

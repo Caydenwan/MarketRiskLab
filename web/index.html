@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="Four VaR and ES models backtested on 20 years of daily multi-asset ETF data with Kupiec, Christoffersen, Basel traffic-light and Acerbi-Szekely tests.">
+  <title>MarketRiskLab: VaR and ES backtests</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./vendor/echarts.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">MarketRiskLab</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#scorecard">Backtest</a>
+      <a href="#today">Risk today</a>
+      <a href="#stress">Stress</a>
+      <a href="#method">Method</a>
+    </nav>
+    <span class="links"><a href="https://riskpath-workbench.vercel.app/" target="_blank" rel="noopener">RiskPath ↗</a>
+      <a class="src" href="https://github.com/Caydenwan/MarketRiskLab" target="_blank" rel="noopener">Source ↗</a></span>
+  </header>
+  <main id="app"><p class="loading">Loading…</p></main>
+  <footer class="foot" id="foot"></footer>
+</body>
+</html>

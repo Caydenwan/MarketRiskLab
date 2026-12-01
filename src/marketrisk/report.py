@@ -144,6 +144,19 @@ def results_markdown(rows: list[dict], summary: dict) -> str:
     return '\n'.join(out)
 
 
+def web_data(dates, realized, forecasts, rows, summary) -> dict:
+    """Compact JSON for the website: portfolio P&L and model forecasts in basis points."""
+    bp = lambda a: [int(round(v * 1e4)) for v in a]           # 1 bp precision keeps the file small
+    series = {p: {'pnl': bp(realized[p]), **{f'{m}_var99': bp(forecasts[p][m][:, 0]) for m in MODELS},
+                  **{f'{m}_var975': bp(forecasts[p][m][:, 1]) for m in MODELS},
+                  **{f'{m}_es975': bp(forecasts[p][m][:, 3]) for m in MODELS}} for p in PORTFOLIOS}
+    clean = [{k: (None if isinstance(v, float) and not np.isfinite(v) else v) for k, v in r.items()} for r in rows]
+    return {'meta': summary['meta'], 'models': MODEL_NAMES, 'order': list(MODELS), 'periods': list(PERIODS),
+            'dates': [d.strftime('%Y-%m-%d') for d in dates], 'series': series, 'backtests': clean,
+            'latest': summary['latest_forecasts'], 'component_es975_balanced': summary['component_es975_balanced'],
+            'garch': summary['garch_latest'], 'stress': summary['stress'], 'copula_nu': summary['copula_nu_history']}
+
+
 def update_readme(text: str) -> None:
     readme = ROOT / 'README.md'
     s = readme.read_text()
@@ -192,6 +205,9 @@ def main(cfg: Settings = Settings()) -> None:
     }
     (OUT / 'summary.json').write_text(json.dumps(summary, indent=1))
     figures(dates, realized, forecasts, contrib)
+    web = Path(os.environ.get('MARKETRISK_WEB', ROOT / 'web' / 'data'))
+    web.mkdir(parents=True, exist_ok=True)
+    (web / 'site.json').write_text(json.dumps(web_data(dates, realized, forecasts, rows, summary), separators=(',', ':')))
     md = results_markdown(rows, summary)
     (OUT / 'RESULTS.md').write_text(md + '\n')
     if OUT == ROOT / 'results':
