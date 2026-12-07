@@ -2,7 +2,11 @@
 
 **Multi-asset market risk engine: one-day 99% VaR and 97.5% ES from four models, backtested walk-forward on daily ETF data from 2006 to today with the tests regulators and model validators use.**
 
-**[Live results site](https://marketrisklab.vercel.app/)** · Independent research project, Duke University, Fuqua School of Business. Author: Yunhao (Cayden) Wan.
+**[Live results site](https://marketrisklab.vercel.app/)** · **[Model monitoring report (PDF, 5 pages)](reports/MarketRiskLab_Model_Monitoring_Report.pdf)** · Independent research project, Duke University, Fuqua School of Business. Author: Yunhao (Cayden) Wan.
+
+## Model monitoring report
+
+[MarketRiskLab_Model_Monitoring_Report.pdf](reports/MarketRiskLab_Model_Monitoring_Report.pdf) is written the way a bank's ongoing-monitoring report is: an executive summary with a conclusion per model, coverage and independence tests, where each model breaks (2008, 2020), Expected Shortfall and stress tests, current risk, limitations and recommendations. Every number is computed from `results/` by [reports/monitoring/report.py](reports/monitoring/report.py), so it can be rebuilt after each refresh (`pip install matplotlib playwright && playwright install chromium`, then `python reports/monitoring/report.py`).
 
 ## Question
 
