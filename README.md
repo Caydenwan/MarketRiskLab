@@ -2,7 +2,7 @@
 
 **Multi-asset market risk engine: one-day 99% VaR and 97.5% ES from four models, backtested walk-forward on daily ETF data from 2006 to today with the tests regulators and model validators use.**
 
-**[Live results site](https://marketrisklab.vercel.app/)** · **[Model monitoring report (PDF, 5 pages)](reports/MarketRiskLab_Model_Monitoring_Report.pdf)** · Independent research project, Duke University, Fuqua School of Business. Author: Yunhao (Cayden) Wan.
+**[Live results site](https://marketrisklab.vercel.app/)** · **[Model monitoring report (PDF, 5 pages)](reports/MarketRiskLab_Model_Monitoring_Report.pdf)** · Independent research by Yunhao (Cayden) Wan.
 
 ## Model monitoring report
 

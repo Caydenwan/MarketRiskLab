@@ -236,7 +236,7 @@ function methodHtml() {
     <p>Eleven ETFs with daily history from ${esc(D.meta.first_return)}: ${Object.entries(D.meta.tickers).map(([t, v]) => `${t} (${esc(v[0])})`).join(', ')}.
     Prices are downloaded in GitHub Actions and never published; this page shows portfolio-level P&L, forecasts and test statistics only.
     Constant-weight portfolios rebalanced daily. One-day horizon only. Z2 uses the published approximate critical values rather than model-specific simulated ones.
-    Independent research project, Duke University, Fuqua School of Business. Not investment advice.</p></details>`;
+    Independent research by Yunhao (Cayden) Wan. Not investment advice.</p></details>`;
 }
 
 fetch('./data/site.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error('Could not load data'); return r.json(); })

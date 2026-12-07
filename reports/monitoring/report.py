@@ -219,7 +219,7 @@ def build_html(s) -> str:
 
 <header class="top"><div class="brand">MarketRiskLab · Model performance monitoring</div><div class="meta">Data to {ts}</div></header>
 <h1>One-day VaR and ES models: backtest and monitoring report</h1>
-<p class="byline">Yunhao (Cayden) Wan · Independent research, Duke University, The Fuqua School of Business ·
+<p class="byline">Yunhao (Cayden) Wan · Independent research ·
 github.com/Caydenwan/MarketRiskLab · marketrisklab.vercel.app</p>
 
 <div class="box"><h2>Executive summary</h2>
